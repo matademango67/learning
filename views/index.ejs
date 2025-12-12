@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .api-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .api-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .api-card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .method-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: white;
+        }
+
+        .method-post {
+            background-color: #10b981;
+        }
+
+        .method-get {
+            background-color: #3b82f6;
+        }
+
+        .method-delete {
+            background-color: #ef4444;
+        }
+
+        .endpoint {
+            background-color: #f3f4f6;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #1f2937;
+            margin-bottom: 15px;
+            word-break: break-all;
+            border-left: 4px solid #667eea;
+        }
+
+        .api-card p {
+            color: #6b7280;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .input-group input {
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 0.9em;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+            font-size: 1em;
+        }
+
+        .button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .button:active {
+            transform: scale(0.98);
+        }
+
+        .response-box {
+            background-color: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            color: #374151;
+            display: none;
+        }
+
+        .response-box.show {
+            display: block;
+        }
+
+        .response-box.success {
+            background-color: #ecfdf5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+
+        .response-box.error {
+            background-color: #fef2f2;
+            border-color: #ef4444;
+            color: #7f1d1d;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .stats-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stats-card p {
+            color: #6b7280;
+            font-size: 0.95em;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .api-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .success-text {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .error-text {
+            color: #ef4444;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Authentication API</h1>
+            <p>Secure user authentication with bcrypt hashing and UUID generation</p>
+        </div>
+
+        <div class="api-grid">
+            <!-- Register API -->
+            <div class="api-card">
+                <h2>
+                    <span class="method-badge method-post">POST</span>
+                    Register
+                </h2>
+                <p>Create a new user account with username and password</p>
+                <div class="endpoint">/register</div>
+
+                <div class="input-group">
+                    <label for="register-username">Username (min 3 characters)</label>
+                    <input type="text" id="register-username" placeholder="Enter username">
+                </div>
+
+                <div class="input-group">
+                    <label for="register-password">Password (min 6 characters)</label>
+                    <input type="password" id="register-password" placeholder="Enter password">
+                </div>
+
+                <button class="button" onclick="handleRegister()">Register</button>
+
+                <div class="response-box" id="register-response"></div>
+            </div>
+
+            <!-- Login API -->
+            <div class="api-card">
+                <h2>
+                    <span class="method-badge method-post">POST</span>
+                    Login
+                </h2>
+                <p>Authenticate user with username and password</p>
+                <div class="endpoint">/login</div>
+
+                <div class="input-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" placeholder="Enter username">
+                </div>
+
+                <div class="input-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter password">
+                </div>
+
+                <button class="button" onclick="handleLogin()">Login</button>
+
+                <div class="response-box" id="login-response"></div>
+            </div>
+
+             <!-- Protected API -->
+            <div class="api-card">
+                <h2>
+                    <span class="method-badge method-get">GET</span>
+                    Protected
+                </h2>
+                <p>Access protected info (requires JWT token from login)</p>
+                <div class="endpoint">/protected</div>
+
+                <button class="button" onclick="handleprotected()">Access Protected</button>
+
+                <div class="response-box" id="protected-response"></div>
+            </div>            
+
+            <!-- Logout API -->
+            <div class="api-card">
+                <h2>
+                    <span class="method-badge method-post">POST</span>
+                    Logout
+                </h2>
+                <p>Logout the current user session</p>
+                <div class="endpoint">/logout</div>
+
+                <button class="button" onclick="handleLogout()">Logout</button>
+
+                <div class="response-box" id="logout-response"></div>
+            </div>
+
+            <!-- Reset API -->
+            <div class="api-card">
+                <h2>
+                    <span class="method-badge method-delete">DELETE</span>
+                    Reset Database
+                </h2>
+                <p>Clear all users from the database (use with caution!)</p>
+                <div class="endpoint">/reset</div>
+
+                <button class="button" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);" onclick="handleReset()">Reset Database</button>
+
+                <div class="response-box" id="reset-response"></div>
+            </div>
+
+            <!-- Home API -->
+            <div class="api-card">
+                <h2>
+                    <span class="method-badge method-get">GET</span>
+                    Home
+                </h2>
+                <p>Test if the API server is running and responsive</p>
+                <div class="endpoint">/</div>
+
+                <button class="button" onclick="handleHome()">Test Connection</button>
+
+                <div class="response-box" id="home-response"></div>
+            </div>
+
+            <!-- Stats Card -->
+            <div class="stats-card">
+                <h3>📊 API Status</h3>
+                <p><strong>Base URL:</strong> http://localhost:3000</p>
+                <p><strong>Status:</strong> <span id="status-indicator" class="success-text">● Online</span></p>
+                <p><strong>Database:</strong> db-local (JSON files)</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000';
+
+        async function makeRequest(method, endpoint, body = null) {
+            try {
+                const options = {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include'  // This sends cookies (JWT token) with the request
+                };
+
+                if (body) {
+                    options.body = JSON.stringify(body);
+                }
+
+                const response = await fetch(`${API_BASE}${endpoint}`, options);
+                
+                // Handle responses that might not have JSON body
+                let data;
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    data = await response.json();
+                } else {
+                    data = await response.text();
+                }
+
+                return {
+                    success: response.ok,
+                    status: response.status,
+                    data
+                };
+            } catch (error) {
+                return {
+                    success: false,
+                    status: 0,
+                    data: { error: error.message }
+                };
+            }
+        }
+
+        function showResponse(elementId, response, isSuccess) {
+            const element = document.getElementById(elementId);
+            element.textContent = JSON.stringify(response, null, 2);
+            element.classList.add('show');
+            element.classList.remove('error', 'success');
+            element.classList.add(isSuccess ? 'success' : 'error');
+        }
+
+        async function handleRegister() {
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+
+            if (!username || !password) {
+                showResponse('register-response', { error: 'Username and password are required' }, false);
+                return;
+            }
+
+            const result = await makeRequest('POST', '/register', { username, password });
+            showResponse('register-response', result.data, result.success);
+        }
+
+        async function handleLogin() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            if (!username || !password) {
+                showResponse('login-response', { error: 'Username and password are required' }, false);
+                return;
+            }
+
+            const result = await makeRequest('POST', '/login', { username, password });
+            showResponse('login-response', result.data, result.success);
+        }
+
+        function handleprotected() {
+            // Navigate directly to the protected page instead of fetching via AJAX
+            window.location.href = '/protected';
+        }
+
+        async function handleLogout() {
+            const result = await makeRequest('POST', '/logout');
+            showResponse('logout-response', { message: 'Logout successful' }, true);
+        }
+
+        async function handleReset() {
+            if (confirm('⚠️ Are you sure you want to delete all users? This cannot be undone!')) {
+                const result = await makeRequest('DELETE', '/reset');
+                showResponse('reset-response', result.data, result.success);
+            }
+        }
+
+        async function handleHome() {
+            const result = await makeRequest('GET', '/');
+            showResponse('home-response', result.data, result.success);
+        }
+
+        // Check API status on page load
+        window.addEventListener('load', async () => {
+            const result = await makeRequest('GET', '/');
+            const statusIndicator = document.getElementById('status-indicator');
+            if (result.success) {
+                statusIndicator.textContent = '● Online';
+                statusIndicator.className = 'success-text';
+            } else {
+                statusIndicator.textContent = '● Offline';
+                statusIndicator.className = 'error-text';
+            }
+        });
+    </script>
+</body>
+</html>

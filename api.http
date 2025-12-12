@@ -1,0 +1,23 @@
+GET http://localhost:3000/
+
+### everything works
+
+POST http://localhost:3000/register
+Content-Type: application/json
+
+{
+  "username": "tasaj",
+  "password": "testpass"
+}
+
+### clean database
+DELETE  http://localhost:3000/reset
+
+### login 
+POST http://localhost:3000/login
+Content-Type: application/json
+
+{
+  "username": "tasaj",
+  "password": "testpass"
+}
